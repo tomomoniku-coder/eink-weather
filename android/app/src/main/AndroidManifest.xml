@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 気象庁ホームページから予報とアメダスの観測値を取得する -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 現在地の地域（神奈川県東部など）を決めるため。地域の判定だけなので大まかな位置で足りる -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="false"
+        android:theme="@style/Theme.EinkWeather">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- ホーム画面のウィジェット（Glance）。中身は同じで、大きさだけ違う3種類（縦5・6・7マス） -->
+        <receiver
+            android:name=".widget.WeatherWidgetReceiver"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <!-- アプリを入れ直したあとに、置いてあるウィジェットを描き直す -->
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/weather_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.WeatherWidgetTallReceiver"
+            android:exported="true"
+            android:label="@string/widget_tall">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/weather_widget_tall_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.WeatherWidgetTallerReceiver"
+            android:exported="true"
+            android:label="@string/widget_taller">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/weather_widget_taller_info" />
+        </receiver>
+
+        <!-- ウィジェットの全国の地図・地方のカードの画像を、ホーム画面のアプリに読み取り専用で渡す -->
+        <provider
+            android:name=".widget.WidgetImageProvider"
+            android:authorities="app.einkweather.widgetimages"
+            android:exported="true" />
+    </application>
+</manifest>

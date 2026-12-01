@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">E-ink Weather</string>
+    <string name="widget_description">アプリと同じ地点の天気と全国の天気</string>
+    <string name="widget_tall">E-ink Weather 縦長</string>
+    <string name="widget_taller">E-ink Weather さらに縦長</string>
+</resources>

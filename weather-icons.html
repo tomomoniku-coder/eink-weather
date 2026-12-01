@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>天気アイコン見本</title>
+<style>
+  :root { --bg:#f4f5f7; --card:#fff; --text:#1c1f24; --sub:#5f6670; --rule:#e2e5ea; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; font-size:14px; line-height:1.6; }
+  main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 22px; margin: 0 0 20px; }
+  h2 { font-size: 17px; margin: 36px 0 6px; }
+  p.lead { margin: 0 0 12px; color: var(--sub); }
+  .card { background: var(--card); border-radius: 12px; padding: 16px; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border-bottom: 1px solid var(--rule); padding: 8px 10px; text-align: center; vertical-align: middle; white-space: nowrap; }
+  th { font-weight: 600; font-size: 13px; color: var(--sub); }
+  td.name { text-align: left; white-space: normal; min-width: 150px; font-size: 13px; }
+  td.name b { font-size: 14px; }
+  td.name small { color: var(--sub); display:block; }
+  .pair { display: inline-flex; gap: 14px; align-items: center; }
+  .row { display:inline-flex; align-items:center; }
+  .sep { border-left: 2px solid var(--rule); }
+  .ba { display:flex; flex-wrap:wrap; gap: 32px; align-items:flex-end; }
+  .ba figure { margin:0; display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .ba figcaption { font-size: 13px; color: var(--sub); }
+  .btn { width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+</style>
+</head>
+<body>
+<main>
+<h1>天気アイコン見本</h1>
+
+<h2>1. 地点・全国を切り替えるボタンの北海道</h2>
+<p class="lead">添付の画像と同じ9つの角を直線でつないだ線です。<br>知床と根室の2つの先を上下と内側に広げ、22pxでも潰れないようにしました。<br>アプリのコードに反映済みです。</p>
+<div class="card"><div class="ba" id="hk"></div></div>
+
+<h2>2. 天気1つのアイコン</h2>
+<p class="lead">雪は、どの表示でも雪だるまにしました。<br>頭と胴の間の切れ目をなくして頭を大きくし、目を消して、周りの雪の粒を輪の形にしています。<br>アプリのコードに反映済みです。</p>
+<div class="card"><table id="single"></table></div>
+
+<h2>3. 天気2つのアイコン</h2>
+<p class="lead">天気コード118種を、アイコンの組み合わせごとにまとめた26通りです。<br>「のち」は矢印、「時々・一時」は斜線で2つのアイコンをつなぐ今の表示のままです。</p>
+<div class="card"><table id="current"></table></div>
+
+<h2>4. 大雨・暴風雨・雷・大雪・暴風雪のアイコン案（未反映）</h2>
+<p class="lead">今取得している気象庁の天気予報の天気コードに「大雨」「暴風」「雷」「大雪」「暴風雪」の区別があるため、その天気コードのときに使うアイコンを作りました。<br>雷を伴う雨は、雨の傘の代わりに雷のアイコンを出します。<br>雪で雷を伴う天気（250・450）は、雪の情報を優先して雪だるまのままにしています。</p>
+<div class="card"><table id="severe"></table></div>
+</main>
+
+<script>
+// ---- アプリ（Icons.kt / Palette.kt）と同じ形と色 ----
+const CLOUD = "M11,29 H30 A6.5,6.5 0 0 0 30.6,16 A9,9 0 0 0 13.3,17.4 A6,6 0 0 0 11,29 Z";
+const RAYS = "M20,3 L20,8 M20,32 L20,37 M3,20 L8,20 M32,20 L37,20 M8,8 L11.5,11.5 M28.5,28.5 L32,32 M8,32 L11.5,28.5 M28.5,11.5 L32,8";
+const THIN_RAYS = "M20,5 V9 M20,31 V35 M5,20 H9 M31,20 H35 M9.4,9.4 L12.2,12.2 M27.8,27.8 L30.6,30.6 M9.4,30.6 L12.2,27.8 M27.8,12.2 L30.6,9.4";
+const CANOPY = "M6,21 A14,13 0 0 1 34,21 Q30.5,17.5 27,21 Q23.5,17.5 20,21 Q16.5,17.5 13,21 Q9.5,17.5 6,21 Z";
+const HANDLE = "M20,21 V31.5 A3,3 0 0 1 14,31.5 M20,8 V6";
+const SNOWMAN = "M16.1,18.95 A6.3,6.3 0 1,1 23.9,18.95 A8.5,8.5 0 1,1 16.1,18.95 Z";
+const FLAKES = [[11, 5.5], [21.5, 3.2], [30.5, 5], [7.5, 13.5], [7, 22], [32.5, 17]];
+const HEAVY_FLAKES = [[5, 4], [13, 2.5], [21, 3.5], [29, 2.5], [36, 5], [9, 9.5], [17, 8.5], [25, 9], [32.5, 11], [5, 15.5], [12.5, 14.5], [28, 15.5], [35, 19], [6, 23]];
+const BOLT = "M22.5,15 L12.5,29 H19.5 L16,39 L28.5,23.5 H21.5 L25.5,15 Z";
+const WIND = "M3,27.5 H12.5 A3.2,3.2 0 1,0 9.3,24.3 M3,33.5 H21 A2.6,2.6 0 1,1 18.4,36.1";
+const circle = (cx, cy, r) => `M${cx - r},${cy} A${r},${r} 0 1,0 ${cx + r},${cy} A${r},${r} 0 1,0 ${cx - r},${cy} Z`;
+const HK_PREV = "M1.7,11.89 L11.93,3.71 L20.18,10.41 L22.3,8.3 L22.3,16.97 L20.18,12.95 L11.93,20.29 L6.29,15.92 L2.55,20.29 Z";
+const HK_NEW = "M1.4,11.89 L11.4,3.71 L17.8,8.9 L22.7,5.6 L22.7,18.6 L17.8,14.5 L11.4,20.29 L5.99,15.92 L2.25,20.29 Z";
+
+const G = "#4A4A4A";
+const STYLES = [
+  { key: "simple", label: "シンプル・E-ink（既定）", simple: true, tonal: "#fff", line: G, border: G,
+    sunFill: "none", sunLine: G, cloudFill: "none", cloudLine: G, rain: G, umbrellaFill: "none", snow: G, boltFill: "none", boltLine: G, text: G },
+  { key: "eink", label: "標準・E-ink", simple: false, tonal: "#fff", line: "#000", border: "#000",
+    sunFill: "none", sunLine: "#000", cloudFill: "#fff", cloudLine: "#000", rain: "#000", umbrellaFill: "#fff", snow: "#000", boltFill: "#fff", boltLine: "#000", text: "#000" },
+  { key: "color", label: "標準・カラー", simple: false, tonal: "#E8DEF8", line: "#1D192B", border: null,
+    sunFill: "#F7B23B", sunLine: "#E08A00", cloudFill: "#D3D9E0", cloudLine: "#8A94A0", rain: "#1F6FEB", umbrellaFill: "#A9C8FA", snow: "#6CB6F0", boltFill: "#F7B23B", boltLine: "#E08A00", text: "#1C1F24" },
+];
+
+const pathEl = (d, fill, stroke, w) =>
+  `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const grp = (tf, inner) => `<g transform="${tf}">${inner}</g>`;
+const umbrella = (p, w) => pathEl(CANOPY, p.umbrellaFill, p.rain, w) + pathEl(HANDLE, "none", p.rain, w);
+
+// 1つの天気のアイコン（40×40）
+function draw(kind, p, k = 1) {
+  const w = (p.simple ? 2.2 : 2) / k;
+  switch (kind) {
+    case "SUN": return p.simple
+      ? pathEl(circle(20, 20, 6.5), "none", p.sunLine, w) + pathEl(THIN_RAYS, "none", p.sunLine, w)
+      : pathEl(circle(20, 20, 8), p.sunFill, p.sunLine, w) + pathEl(RAYS, "none", p.sunLine, w);
+    case "CLOUD": return pathEl(CLOUD, p.cloudFill, p.cloudLine, w);
+    case "RAIN": return umbrella(p, w);
+    case "SNOW": return pathEl(SNOWMAN, "none", p.snow, w) + FLAKES.map(([x, y]) => pathEl(circle(x, y, 1.9), "none", p.snow, (p.simple ? 1.8 : 1.6) / k)).join("");
+    // ---- 案 ----
+    case "HEAVY_RAIN": {
+      const s = 0.76;
+      return pathEl("M10,3 L8,10 M17,2 L15,9 M24,2 L22,9 M31,3 L29,10 M5,16 L3,23 M37,16 L35,23", "none", p.rain, w) +
+        grp(`translate(4.8,10.5) scale(${s})`, umbrella(p, w / s));
+    }
+    case "STORM_RAIN": {
+      const s = 0.74;
+      return grp(`translate(15,-4) rotate(-25 20 20) scale(${s})`, umbrella(p, w / s)) + pathEl(WIND, "none", p.cloudLine, w);
+    }
+    // 稲妻は雲の手前。線だけの表示では稲妻の中を背景色で塗り、後ろの雲の線を隠す
+    case "THUNDER": return grp("translate(0,-6)", pathEl(CLOUD, p.cloudFill, p.cloudLine, w)) + pathEl(BOLT, p.boltFill === "none" ? "#fff" : p.boltFill, p.boltLine, w);
+    // 大雪：小さくした雪だるまを下に置き、上と左右に雪の粒を14個
+    case "HEAVY_SNOW": {
+      const s = 0.78, fw = p.simple ? 1.8 : 1.6;
+      return grp(`translate(4.4,11) scale(${s})`, pathEl(SNOWMAN, "none", p.snow, w / s)) +
+        HEAVY_FLAKES.map(([x, y]) => pathEl(circle(x, y, 1.6), "none", p.snow, fw)).join("");
+    }
+    // 暴風雪：暴風雨の傘を、雪の粒ごとの雪だるまに置き換える
+    case "BLIZZARD": {
+      const s = 0.64;
+      return grp(`translate(16,0) rotate(-20 20 20) scale(${s})`, draw("SNOW", { ...p, simple: p.simple }, s)) + pathEl(WIND, "none", p.cloudLine, w);
+    }
+  }
+}
+const svg = (inner, size, vb = 40) => `<svg width="${size}" height="${size}" viewBox="0 0 ${vb} ${vb}">${inner}</svg>`;
+const single = (kind, p, size) => svg(draw(kind, p), size);
+
+// 小さい2つのアイコンを矢印（のち）か斜線（時々・一時）でつなぐ（Icons.kt の WxIcon と同じ比率）
+function joined(a, b, later, p, size) {
+  const small = size * 0.7, j = Math.max(size * 0.22, 8);
+  const joint = later ? "M2,12 H18 M12,6 L18,12 L12,18" : "M16,3 L8,21";
+  return `<span class="row">${single(a, p, small)}<span style="width:1px"></span>${svg(pathEl(joint, "none", p.text, 3), j, 24)}<span style="width:1px"></span>${single(b, p, small)}</span>`;
+}
+const icon = (a, b, later, p, size) => b ? joined(a, b, later, p, size) : single(a, p, size);
+
+const NAMES = { SUN: "晴", CLOUD: "曇", RAIN: "雨", SNOW: "雪", THUNDER: "雷" };
+
+// ---- 1. 北海道ボタン ----
+const hkBtn = (d, w, p) => `<div class="btn" style="background:${p.tonal};${p.border ? `border:1px solid ${p.border}` : ""}">` +
+  `<svg width="22" height="22" viewBox="0 0 24 24">${pathEl(d, "none", p.line, w)}</svg></div>`;
+document.getElementById("hk").innerHTML =
+  [["前回（添付画像の9点のまま）", HK_PREV, 1.8], ["今回（知床と根室を広げた形）", HK_NEW, 1.8]].map(([cap, d, w]) =>
+    `<figure><div style="display:flex;gap:12px">${STYLES.map(p => hkBtn(d, w, p)).join("")}</div>` +
+    `<svg width="160" height="160" viewBox="0 0 24 24" style="background:#fff;border:1px solid var(--rule);border-radius:8px">${pathEl(d, "none", "#000", 0.5)}</svg>` +
+    `<figcaption>${cap}</figcaption></figure>`).join("");
+
+// ---- 2. 天気1つ ----
+const KINDS = ["SUN", "CLOUD", "RAIN", "SNOW"];
+document.getElementById("single").innerHTML =
+  `<tr><th></th>${KINDS.map(k => `<th>${NAMES[k]}</th>`).join("")}</tr>` +
+  STYLES.map(p => `<tr><td class="name"><b>${p.label}</b></td>` +
+    KINDS.map(k => `<td><span class="pair">${single(k, p, 64)}${single(k, p, 22)}</span></td>`).join("") + `</tr>`).join("");
+
+// ---- 3. 天気2つ（telops.json から AreaCatalog.icons と同じ規則でまとめた結果） ----
+const GROUPS = [
+  ["SUN", "CLOUD", false, "晴時々曇 / 晴朝夕曇"],
+  ["SUN", "RAIN", false, "晴一時雨 / 晴時々雨 / 晴一時雨か雪 など10種"],
+  ["SUN", "SNOW", false, "晴一時雪 / 晴時々雪 / 晴山沿い雪 など5種"],
+  ["CLOUD", "SUN", false, "曇時々晴 / 曇日中時々晴"],
+  ["CLOUD", "RAIN", false, "曇一時雨 / 曇時々雨 / 曇一時雨か雪 など9種"],
+  ["CLOUD", "SNOW", false, "曇一時雪 / 曇時々雪 / 曇一時雪か雨 など5種"],
+  ["RAIN", "SUN", false, "雨時々晴"],
+  ["RAIN", "SNOW", false, "雨時々雪 / 雨か雪 / 雨か雪後晴 など6種"],
+  ["SNOW", "SUN", false, "雪時々晴"],
+  ["SNOW", "RAIN", false, "雪か雨 / 雪時々雨 / 雪か雨後晴 など5種"],
+  ["SUN", "CLOUD", true, "晴後曇 / 晴後時々曇"],
+  ["SUN", "RAIN", true, "晴後雨 / 晴後一時雨 / 晴午後は雷雨 など9種"],
+  ["SUN", "SNOW", true, "晴後雪 / 晴後一時雪 / 晴後雪か雨 など4種"],
+  ["CLOUD", "SUN", true, "曇後晴 / 曇後時々晴"],
+  ["CLOUD", "RAIN", true, "曇後雨 / 曇昼頃から雨 / 曇後一時雨 など9種"],
+  ["CLOUD", "SNOW", true, "曇後雪 / 曇夜は雪 / 曇夕方から雪 など7種"],
+  ["RAIN", "SUN", true, "雨後晴 / 雨昼頃から晴 / 雨夜は晴 など5種"],
+  ["RAIN", "CLOUD", true, "雨後曇 / 朝の内雨後曇"],
+  ["RAIN", "SNOW", true, "雨後雪 / 雨夜は雪 / 雨後時々雪 など4種"],
+  ["SNOW", "SUN", true, "雪後晴 / 朝の内雪後晴"],
+  ["SNOW", "CLOUD", true, "雪後曇 / 朝の内雪後曇"],
+  ["SNOW", "RAIN", true, "雪後雨 / 雪昼頃から雨 / 雪夕方から雨"],
+];
+const label = (a, b, later) => b ? `${NAMES[a]}${later ? "のち" : "時々・一時"}${NAMES[b]}` : NAMES[a];
+document.getElementById("current").innerHTML =
+  `<tr><th>組み合わせ</th>${STYLES.map(p => `<th>${p.label}</th>`).join("")}</tr>` +
+  GROUPS.map(([a, b, later, ex]) => `<tr><td class="name"><b>${label(a, b, later)}</b><small>${ex}</small></td>` +
+    STYLES.map(p => `<td><span class="pair">${icon(a, b, later, p, 64)}${icon(a, b, later, p, 22)}</span></td>`).join("") + `</tr>`).join("");
+
+// ---- 4. 荒天の案 ----
+const SEVERE = [
+  ["大雨", "HEAVY_RAIN", null, false, "306 大雨 / 328 雨一時強く降る"],
+  ["暴風雨", "STORM_RAIN", null, false, "308 雨で暴風を伴う"],
+  ["雷", "THUNDER", null, false, "350 雨で雷を伴う"],
+  ["晴時々・一時雷", "SUN", "THUNDER", false, "108 晴一時雨か雷雨 / 123 晴山沿い雷雨 / 140 晴時々雨で雷を伴う"],
+  ["晴のち雷", "SUN", "THUNDER", true, "119 晴後雨か雷雨 / 125 晴午後は雷雨"],
+  ["曇時々・一時雷", "CLOUD", "THUNDER", false, "208 曇一時雨か雷雨 / 240 曇時々雨で雷を伴う"],
+  ["曇のち雷", "CLOUD", "THUNDER", true, "219 曇後雨か雷雨"],
+  ["大雪", "HEAVY_SNOW", null, false, "405 大雪 / 425 雪一時強く降る"],
+  ["暴風雪", "BLIZZARD", null, false, "406 風雪強い / 407 暴風雪"],
+];
+document.getElementById("severe").innerHTML =
+  `<tr><th>アイコン</th>${STYLES.map(p => `<th>${p.label}</th>`).join("")}</tr>` +
+  SEVERE.map(([name, a, b, later, codes]) => `<tr><td class="name"><b>${name}</b><small>${codes}</small></td>` +
+    STYLES.map(p => `<td><span class="pair">${icon(a, b, later, p, 64)}${icon(a, b, later, p, 22)}</span></td>`).join("") + `</tr>`).join("");
+</script>
+</body>
+</html>

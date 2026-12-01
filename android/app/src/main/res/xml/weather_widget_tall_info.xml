@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  縦長のウィジェット（横4マス・縦6マス）
+  Xiaomi のホーム画面は最小の大きさ（minWidth・minHeight）からマス数を決めるので、
+  Androidの換算（nマス = 70n-30dp）で横4マス・縦6マスになる大きさにする。
+  大きさを変えられるホーム画面では、縦横とも変えられる
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp"
+    android:minHeight="390dp"
+    android:minResizeWidth="250dp"
+    android:minResizeHeight="180dp"
+    android:maxResizeWidth="2000dp"
+    android:maxResizeHeight="2000dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="6"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="1800000"
+    android:initialLayout="@layout/glance_default_loading_layout"
+    android:description="@string/widget_description"
+    android:widgetCategory="home_screen" />
